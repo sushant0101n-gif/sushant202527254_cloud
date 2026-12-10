@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UptimeWatch - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>UptimeWatch</h1>
+            <p>Website Monitoring System</p>
+        </header>
+
+        <h2>Dashboard Overview</h2>
+
+        <div class="dashboard">
+
+            <div class="card">
+                <h3>Total Websites</h3>
+                <p>{{ total }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Websites Online</h3>
+                <p class="online">{{ online }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Websites Offline</h3>
+                <p class="offline">{{ offline }}</p>
+            </div>
+
+        </div>
+
+        <div class="card website-section">
+            <h2>Add Website</h2>
+
+           
+<form action="/add" method="POST" class="add-website-form">
+    <input
+        type="text"
+        name="url"
+        placeholder="https://example.com"
+        required
+    >
+    <button type="submit" class="add-btn">+ Add Website</button>
+</form>
+
+
+            <h2>Monitored Websites</h2>
+
+            <div class="website-list">
+                {% for website in websites %}
+                    <div class="card">
+                        <h3>{{ website.url }}</h3>
+
+                        <p>
+                            Status:
+                            {% if website.status == "UP" %}
+                                <span class="online">UP</span>
+                            {% else %}
+                                <span class="offline">DOWN</span>
+                            {% endif %}
+                        </p>
+
+                        <p>Response Time: {{ website.response_time }} ms</p>
+                        <p>Status Code: {{ website.status_code }}</p>
+                        <p>Uptime: {{ website.uptime }}%</p>
+
+                        <a href="{{ url_for('check_again', website_id=website.id) }}" class="check-btn">
+                            Check Again
+                             </a>
+
+<form action="{{ url_for('delete_website', website_id=website.id) }}" method="POST" class="delete-form">
+    <button type="submit" class="delete-btn">Delete Website</button>
+</form>
+
+                       
+
+                        <div class="history">
+                            <h4>Monitoring History</h4>
+
+                            {% for record in website.history %}
+                                <p>
+                                    {{ record.status }} -
+                                    {{ record.response_time }} ms -
+                                    Code: {{ record.status_code }}
+                                </p>
+                            {% else %}
+                                <p>No monitoring history yet.</p>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+                {% else %}
+                    <p>No websites added yet.</p>
+                {% endfor %}
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
